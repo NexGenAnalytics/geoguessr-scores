@@ -22,11 +22,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Separate jobs give the uploaded artifact time to show up before deploy looks
+  # for it, and let a failed deploy be re-run without uploading a second copy.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,5 +48,12 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
